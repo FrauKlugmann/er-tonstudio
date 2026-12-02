@@ -195,7 +195,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#2a0f52,var(--void) 70%) fixed
 <script>
 (function(){
 "use strict";
-const ROOM=1, LAST=3, MIN=30, PER=3, W=1672, H=941, STORE="tonstudio-r", NEXT_READY=false;
+const ROOM=1, LAST=3, MIN=30, PER=3, W=1672, H=941, STORE="tonstudio-r", NEXT_READY=true;
 const CFG={
  label:"Raum 1", labelTop:"RAUM 1 – DER AUFNAHMERAUM", where:"Im Aufnahmeraum",
  title:"Willkommen im Tonstudio!",
@@ -438,6 +438,20 @@ if(!reduce){
  const a6=layer();a6.style.clipPath="polygon("+[[500,668],[690,668],[690,699],[845,699],[845,668],[1200,668],[1200,700],[500,700]].map(p=>px(p[0])+" "+py(p[1])).join(",")+")";
  /* Die Bodenlinie liegt zwischen x = 500 und x = 1200; zeitlich passend zum Lauf an der Decke (310 bis 1360) */
  const d2=document.createElement("div");d2.className="lauf boden";d2.style.cssText=`top:${py(684)};height:1.3%`;d2.style.setProperty("--a",px(310));d2.style.setProperty("--b",px(1360));a6.appendChild(d2);
+
+ /* 6 Großer Bildschirm (Wunsch 02.12.2026, Variante C): laufende Tonspur als Sinuswelle, blinkendes REC und Countdown des Raums */
+ const aBS=layer(),SB=[586,99,1085,297],sc=cvs(aBS,SB);sc.style.mixBlendMode="normal";
+ LOOPS.push(t=>{if(sc.width<4)sc._r();const x=sc.getContext("2d"),k=sc.width/(SB[2]-SB[0]),Ww=SB[2]-SB[0],Hh=SB[3]-SB[1];
+  const g=x.createLinearGradient(0,0,0,Hh*k);g.addColorStop(0,"#0b0820");g.addColorStop(1,"#1a0b33");x.fillStyle=g;x.fillRect(0,0,sc.width,sc.height);
+  x.strokeStyle="rgba(140,120,255,.13)";x.lineWidth=1;for(let X=0;X<Ww;X+=25){x.beginPath();x.moveTo(X*k,0);x.lineTo(X*k,Hh*k);x.stroke()}for(let Y=0;Y<Hh;Y+=25){x.beginPath();x.moveTo(0,Y*k);x.lineTo(Ww*k,Y*k);x.stroke()}
+  const mid=Hh*.58;[[46,0.045,"rgba(255,60,220,.95)",3.2,0],[28,0.09,"rgba(60,230,255,.9)",2.2,1.3]].forEach(([A,f,c,lw,ph])=>{x.strokeStyle=c;x.lineWidth=lw*k;x.shadowColor=c;x.shadowBlur=10*k;x.beginPath();
+   for(let X=0;X<=Ww;X+=2){const y=mid-A*(0.75+0.25*Math.sin(t/900+ph))*Math.sin(X*f-t/260+ph);X?x.lineTo(X*k,y*k):x.moveTo(0,y*k)}x.stroke()});x.shadowBlur=0;
+  if(Math.floor(t/600)%2===0){x.fillStyle="#ff2d55";x.beginPath();x.arc(22*k,24*k,7*k,0,7);x.fill()}
+  x.fillStyle="#fff";x.font=`700 ${15*k}px Arial`;x.textBaseline="middle";x.fillText("REC",34*k,25*k);
+  x.textAlign="center";x.fillStyle="rgba(255,255,255,.85)";x.font=`700 ${13*k}px Arial`;x.fillText("THE SINE WAVES · TAKE 1",Ww/2*k,25*k);
+  let sec=null;try{if(S&&S.started&&S.timerOn)sec=S.seconds}catch(e){}
+  x.textAlign="right";x.font=`700 ${20*k}px "Courier New",monospace`;x.fillStyle=sec!=null&&sec<0?"#ff5a5a":"#5ef2ff";
+  x.fillText(sec==null?"30:00":fmt(sec),(Ww-14)*k,26*k);x.textAlign="left"});
  let lt=0;(function L(t){if(t-lt>33){lt=t;LOOPS.forEach(f=>f(t))}requestAnimationFrame(L)})(0);
 }
 
